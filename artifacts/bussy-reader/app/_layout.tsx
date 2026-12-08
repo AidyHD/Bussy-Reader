@@ -13,6 +13,7 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { LibraryProvider } from '@/context/LibraryContext';
+import { UpdateNotificationProvider } from '@/context/UpdateNotificationContext';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -23,6 +24,10 @@ function RootLayoutNav() {
   return (
     <Stack screenOptions={{ headerBackTitle: 'Back' }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="settings/index" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="legal" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="terms" options={{ headerShown: false, animation: 'slide_from_right' }} />
+      <Stack.Screen name="privacy" options={{ headerShown: false, animation: 'slide_from_right' }} />
       <Stack.Screen name="reader/[id]" options={{ headerShown: false, animation: 'slide_from_right' }} />
     </Stack>
   );
@@ -50,7 +55,9 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <GestureHandlerRootView>
             <LibraryProvider>
-              <RootLayoutNav />
+              <UpdateNotificationProvider>
+                <RootLayoutNav />
+              </UpdateNotificationProvider>
             </LibraryProvider>
           </GestureHandlerRootView>
         </QueryClientProvider>

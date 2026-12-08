@@ -7,12 +7,14 @@ import { router } from 'expo-router';
 import { useLibrary, ThemeName } from '@/context/LibraryContext';
 import { BUY_ME_A_COFFEE_URL } from '@/constants/Support';
 import { useColors } from '@/hooks/useColors';
+import { useUpdateNotifications } from '@/context/UpdateNotificationContext';
 
 const themeLabels: Record<ThemeName, string> = { pitch: 'Pitch black', sepia: 'Sepia', light: 'Light' };
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { settings, setSettings } = useLibrary();
+  const { checkForUpdates, isChecking } = useUpdateNotifications();
   const colors = useColors(settings.theme);
 
   const handleSupportPress = async () => {
@@ -123,6 +125,56 @@ export default function SettingsScreen() {
           </View>
           <Feather name="external-link" size={18} color={colors.mutedForeground} />
         </Pressable>
+
+        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>APP UPDATES</Text>
+        <Pressable
+          accessibilityLabel="Check for updates"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: isChecking }}
+          disabled={isChecking}
+          onPress={() => { void checkForUpdates({ manual: true }); }}
+          style={({ pressed }) => [
+            styles.legalCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+            pressed && !isChecking && styles.pressed,
+          ]}
+        >
+          <View style={[styles.legalIcon, { backgroundColor: colors.accent }]}>
+            <Feather name={isChecking ? 'loader' : 'refresh-cw'} size={20} color={colors.primary} />
+          </View>
+          <View style={styles.supportCopy}>
+            <Text style={[styles.supportTitle, { color: colors.foreground }]}>
+              {isChecking ? 'Checking for updates' : 'Check for updates'}
+            </Text>
+            <Text style={[styles.supportSubtitle, { color: colors.mutedForeground }]}>
+              Looks for the latest Cheeky Reader release
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+        </Pressable>
+
+        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>LEGAL</Text>
+        <Pressable
+          accessibilityLabel="Terms & Privacy"
+          accessibilityRole="button"
+          onPress={() => router.push('/terms')}
+          style={({ pressed }) => [
+            styles.legalCard,
+            { backgroundColor: colors.card, borderColor: colors.border },
+            pressed && styles.pressed,
+          ]}
+        >
+          <View style={[styles.legalIcon, { backgroundColor: colors.accent }]}>
+            <Feather name="shield" size={21} color={colors.primary} />
+          </View>
+          <View style={styles.supportCopy}>
+            <Text style={[styles.supportTitle, { color: colors.foreground }]}>Terms & Privacy</Text>
+            <Text style={[styles.supportSubtitle, { color: colors.mutedForeground }]}>
+              Read the EULA and Privacy Policy
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -151,5 +203,7 @@ const styles = StyleSheet.create({
   supportCopy: { flex: 1 },
   supportTitle: { fontSize: 15, fontWeight: '700' },
   supportSubtitle: { fontSize: 12, lineHeight: 18, marginTop: 4 },
+  legalCard: { minHeight: 78, borderRadius: 18, borderWidth: 1, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 13 },
+  legalIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.72 },
 });

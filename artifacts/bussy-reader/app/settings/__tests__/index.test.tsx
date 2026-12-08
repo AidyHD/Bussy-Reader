@@ -5,13 +5,23 @@ import * as WebBrowser from 'expo-web-browser';
 import SettingsScreen from '../index';
 import { BUY_ME_A_COFFEE_URL } from '@/constants/Support';
 
+const mockCheckForUpdates = jest.fn();
+
 jest.mock('expo-web-browser', () => ({
   openBrowserAsync: jest.fn(),
+}));
+
+jest.mock('@/context/UpdateNotificationContext', () => ({
+  useUpdateNotifications: () => ({
+    checkForUpdates: mockCheckForUpdates,
+    isChecking: false,
+  }),
 }));
 
 jest.mock('expo-router', () => ({
   router: {
     back: jest.fn(),
+    push: jest.fn(),
   },
 }));
 
@@ -90,5 +100,22 @@ describe('SettingsScreen support card', () => {
     });
     expect(getByText('Settings')).toBeTruthy();
     openURL.mockRestore();
+  });
+
+  it('navigates to the Legal screen from Settings', () => {
+    const { router } = require('expo-router');
+    const { getByLabelText } = render(<SettingsScreen />);
+
+    fireEvent.press(getByLabelText('Terms & Privacy'));
+
+    expect(router.push).toHaveBeenCalledWith('/terms');
+  });
+
+  it('checks for a new app release from Settings', () => {
+    const { getByLabelText } = render(<SettingsScreen />);
+
+    fireEvent.press(getByLabelText('Check for updates'));
+
+    expect(mockCheckForUpdates).toHaveBeenCalledWith({ manual: true });
   });
 });
