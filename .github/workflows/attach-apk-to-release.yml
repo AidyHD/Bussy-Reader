@@ -1,0 +1,37 @@
+name: Attach APK to Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.1)"
+        required: true
+        type: string
+      apk_url:
+        description: "Expo EAS APK artifact URL"
+        required: true
+        type: string
+      asset_name:
+        description: "Filename for the uploaded APK asset"
+        required: true
+        default: "cheeky-reader.apk"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  attach-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and upload APK asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          APK_URL: ${{ inputs.apk_url }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+        run: |
+          set -euo pipefail
+          curl -fSL "$APK_URL" -o "$ASSET_NAME"
+          ls -lh "$ASSET_NAME"
+          gh release upload "$TAG" "$ASSET_NAME" --repo "${{ github.repository }}" --clobber
